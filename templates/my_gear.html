@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% from "macros.html" import request_table %}
+{% block content %}
+<h1 class="h3">My Loans</h1>
+<p class="text-muted">Enter your full name to see your requests, current gear and past returns.</p>
+<form class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="name" value="{{ name }}" placeholder="Full name" required></div>
+  <div class="col-auto"><button class="btn btn-maroon">Look up</button></div>
+</form>
+{% if name %}{{ request_table(results) }}{% endif %}
+{% endblock %}

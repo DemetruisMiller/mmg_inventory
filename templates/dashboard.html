@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="h3 mb-3">Staff Dashboard</h1>
+<div class="row g-3">
+  {% for label, value in stats.items() %}
+    <div class="col-6 col-md-3"><div class="panel p-3 mb-0"><div class="stat">{{ value }}</div>{{ label }}</div></div>
+  {% endfor %}
+</div>
+
+<div class="panel table-responsive mt-4">
+  <div class="panel-title">Requests waiting for approval</div>
+  <table class="table align-middle">
+    <thead><tr><th>Who</th><th>Wants</th><th>For</th><th>Return by</th><th></th></tr></thead>
+    <tbody>
+    {% for r in pending %}
+      <tr>
+        <td>{{ r.borrower_name }}<div class="small text-muted">{{ r.requested_at.strftime('%b %d, %I:%M %p') }}</div></td>
+        <td>{% for l in r.items %}<div>{{ l.quantity }} &times; {{ l.equipment.name }}</div>{% endfor %}</td>
+        <td>{{ r.project }}</td>
+        <td>{{ r.due_date.strftime('%b %d') }}</td>
+        <td class="text-end text-nowrap">
+          <form class="d-inline" method="post" action="{{ url_for('review', request_id=r.id, action='approve') }}"><button class="btn btn-sm btn-success">Approve</button></form>
+          <form class="d-inline" method="post" action="{{ url_for('review', request_id=r.id, action='deny') }}"><button class="btn btn-sm btn-outline-danger">Deny</button></form>
+        </td>
+      </tr>
+    {% else %}
+      <tr><td colspan="5" class="text-muted text-center py-3">No pending requests.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="panel table-responsive">
+  <div class="panel-title">Who has what</div>
+  <table class="table align-middle">
+    <thead><tr><th>Gear</th><th>Borrower</th><th>Project</th><th>Checked out</th><th>Due</th><th></th></tr></thead>
+    <tbody>
+    {% for l in out %}
+      <tr class="{{ 'table-danger' if l.request.due_date < today }}">
+        <td>{{ l.quantity }} &times; {{ l.equipment.name }}</td>
+        <td>{{ l.request.borrower_name }}</td>
+        <td>{{ l.request.project }}</td>
+        <td>{{ l.request.approved_at.strftime('%b %d') }}</td>
+        <td>{{ l.request.due_date.strftime('%b %d') }}
+          {% if l.request.due_date < today %}<span class="badge text-bg-danger">Overdue</span>{% endif %}</td>
+        <td class="text-end"><form method="post" action="{{ url_for('return_item', line_id=l.id) }}"><button class="btn btn-sm btn-outline-dark text-nowrap">Mark returned</button></form></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-muted text-center py-3">All gear is on the shelf.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

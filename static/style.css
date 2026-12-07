@@ -1,0 +1,12 @@
+:root { --maroon: #6b1d2f; --gold: #e0a921; }
+body { background: #f5f4f2; }
+.topbar { background: var(--maroon); border-bottom: 4px solid var(--gold); }
+.topbar.staff { background: #22252a; }
+.topbar .nav-link.active { color: #fff; border-bottom: 2px solid var(--gold); }
+.btn-maroon { background: var(--maroon); color: #fff; }
+.btn-maroon:hover { background: #521624; color: #fff; }
+.panel { background: #fff; border: 1px solid #ddd9d3; border-radius: 6px; margin-bottom: 1.5rem; }
+.panel-title { padding: .75rem 1rem; border-bottom: 1px solid #ddd9d3; font-weight: 600; }
+.panel .table { margin-bottom: 0; }
+.stat { font-size: 1.8rem; font-weight: 700; color: var(--maroon); }
+a { color: var(--maroon); }

@@ -1,0 +1,33 @@
+{% macro stock_badge(item) %}
+  {% if item.available == 0 %}<span class="badge text-bg-danger">All out</span>
+  {% elif item.available < item.total_qty %}<span class="badge text-bg-warning">Some out</span>
+  {% else %}<span class="badge text-bg-success">Available</span>{% endif %}
+{% endmacro %}
+
+{% macro status_badge(status) %}
+  {% set colors = {'Pending': 'warning', 'Checked Out': 'primary', 'Overdue': 'danger', 'Returned': 'success', 'Denied': 'secondary'} %}
+  <span class="badge text-bg-{{ colors[status] }}">{{ status }}</span>
+{% endmacro %}
+
+{% macro request_table(results) %}
+<div class="panel table-responsive">
+  <table class="table align-middle">
+    <thead><tr><th>Borrower</th><th>Gear</th><th>Project</th><th>Requested</th><th>Due</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for r in results %}
+      <tr>
+        <td>{{ r.borrower_name }}</td>
+        <td>{% for l in r.items %}<div>{{ l.quantity }} &times; {{ l.equipment.name }}
+          {% if l.returned_at %}<small class="text-muted">(returned {{ l.returned_at.strftime('%b %d') }})</small>{% endif %}</div>{% endfor %}</td>
+        <td>{{ r.project }}</td>
+        <td>{{ r.requested_at.strftime('%b %d, %Y') }}</td>
+        <td>{{ r.due_date.strftime('%b %d, %Y') }}</td>
+        <td>{{ status_badge(r.display_status) }}</td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="text-muted text-center py-4">No records found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}

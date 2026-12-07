@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% from "macros.html" import request_table %}
+{% block content %}
+<h1 class="h3 mb-3">Loan History</h1>
+<form class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="borrower" value="{{ borrower }}" placeholder="Search by borrower name"></div>
+  <div class="col-auto"><button class="btn btn-maroon">Search</button></div>
+</form>
+{{ request_table(results) }}
+{% endblock %}
