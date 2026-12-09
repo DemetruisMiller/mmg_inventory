@@ -1,31 +1,31 @@
 {% macro stock_badge(item) %}
-  {% if item.available == 0 %}<span class="badge text-bg-danger">All out</span>
-  {% elif item.available < item.total_qty %}<span class="badge text-bg-warning">Some out</span>
-  {% else %}<span class="badge text-bg-success">Available</span>{% endif %}
+  {% if item.available == 0 %}<span class="st st-bad">None left</span>
+  {% elif item.available < item.total_qty %}<span class="st st-warn">Partly out</span>
+  {% else %}<span class="st st-ok">In</span>{% endif %}
 {% endmacro %}
 
 {% macro status_badge(status) %}
-  {% set colors = {'Pending': 'warning', 'Checked Out': 'primary', 'Overdue': 'danger', 'Returned': 'success', 'Denied': 'secondary'} %}
-  <span class="badge text-bg-{{ colors[status] }}">{{ status }}</span>
+  {% set colors = {'Pending': 'warn', 'Checked Out': 'info', 'Overdue': 'bad', 'Returned': 'ok', 'Denied': 'off'} %}
+  <span class="st st-{{ colors[status] }}">{{ status }}</span>
 {% endmacro %}
 
 {% macro request_table(results) %}
-<div class="panel table-responsive">
-  <table class="table align-middle">
+<div class="scroll">
+  <table class="tbl">
     <thead><tr><th>Borrower</th><th>Gear</th><th>Project</th><th>Requested</th><th>Due</th><th>Status</th></tr></thead>
     <tbody>
     {% for r in results %}
       <tr>
         <td>{{ r.borrower_name }}</td>
         <td>{% for l in r.items %}<div>{{ l.quantity }} &times; {{ l.equipment.name }}
-          {% if l.returned_at %}<small class="text-muted">(returned {{ l.returned_at.strftime('%b %d') }})</small>{% endif %}</div>{% endfor %}</td>
+          {% if l.returned_at %}<span class="sub">(returned {{ l.returned_at.strftime('%b %d') }})</span>{% endif %}</div>{% endfor %}</td>
         <td>{{ r.project }}</td>
         <td>{{ r.requested_at.strftime('%b %d, %Y') }}</td>
         <td>{{ r.due_date.strftime('%b %d, %Y') }}</td>
         <td>{{ status_badge(r.display_status) }}</td>
       </tr>
     {% else %}
-      <tr><td colspan="6" class="text-muted text-center py-4">No records found.</td></tr>
+      <tr><td colspan="6" class="empty">No records found.</td></tr>
     {% endfor %}
     </tbody>
   </table>

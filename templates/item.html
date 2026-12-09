@@ -1,17 +1,24 @@
 {% extends "base.html" %}
 {% from "macros.html" import stock_badge %}
 {% block content %}
-<a href="{{ url_for('catalog') }}">&larr; Back to gear</a>
-<div class="panel p-4 mt-3">
-  <div class="text-muted small">{{ item.category }}</div>
-  <h1 class="h3">{{ item.name }}</h1>
-  <p>{{ stock_badge(item) }} {{ item.available }} of {{ item.total_qty }} available</p>
-  <h2 class="h6">Specs and included accessories</h2>
-  <p>{{ item.description or 'None listed.' }}</p>
-  <h2 class="h6">Condition notes</h2>
-  <p>{{ item.condition_notes or 'None listed.' }}</p>
-  <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
-    <button class="btn btn-maroon" {{ 'disabled' if item.available == 0 }}>Add to request</button>
-  </form>
+<p class="small"><a href="{{ url_for('catalog') }}">&larr; All gear</a></p>
+<div class="box detail">
+  <div>
+    <div class="muted small">{{ item.category }}</div>
+    <h1>{{ item.name }}</h1>
+    <dl>
+      <dt>Specs and included accessories</dt>
+      <dd>{{ item.description or 'None listed.' }}</dd>
+      <dt>Condition notes</dt>
+      <dd>{{ item.condition_notes or 'None listed.' }}</dd>
+    </dl>
+  </div>
+  <div>
+    <div class="muted small">Availability</div>
+    <div class="mb-3"><b style="font-size:1.4rem">{{ item.available }}</b> of {{ item.total_qty }} in<br>{{ stock_badge(item) }}</div>
+    <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
+      <button class="b pri" {{ 'disabled' if item.available == 0 }}>Add to request</button>
+    </form>
+  </div>
 </div>
 {% endblock %}

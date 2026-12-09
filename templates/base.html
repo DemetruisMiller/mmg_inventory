@@ -9,41 +9,40 @@
 </head>
 <body>
 {% set staff_area = request.path.startswith('/staff') and session.get('staff') %}
-{% macro link(endpoint, label) %}
-  <li class="nav-item"><a class="nav-link {{ 'active' if request.endpoint == endpoint }}" href="{{ url_for(endpoint) }}">{{ label }}</a></li>
-{% endmacro %}
-<nav class="navbar navbar-expand-md navbar-dark topbar {{ 'staff' if staff_area }} mb-4">
-  <div class="container">
-    <a class="navbar-brand fw-bold" href="{{ url_for('catalog') }}">MMG Equipment
-      <span class="badge text-bg-warning ms-1">{{ 'Staff' if staff_area else 'Member' }}</span></a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"><span class="navbar-toggler-icon"></span></button>
-    <div class="collapse navbar-collapse" id="menu">
-      <ul class="navbar-nav me-auto">
-        {% if staff_area %}
-          {{ link('dashboard', 'Dashboard (%d pending)' % pending_count) }}
-          {{ link('history', 'Loan History') }}
-          {{ link('inventory', 'Manage Inventory') }}
-        {% else %}
-          {{ link('catalog', 'Browse Gear') }}
-          {{ link('new_request', 'My Request (%d)' % cart_count) }}
-          {{ link('my_gear', 'My Loans') }}
-        {% endif %}
-      </ul>
-      {% if staff_area %}
-        <a class="btn btn-sm btn-outline-light me-2" href="{{ url_for('catalog') }}">Member view</a>
-        <form method="post" action="{{ url_for('logout') }}"><button class="btn btn-sm btn-light">Sign out</button></form>
-      {% else %}
-        <a class="btn btn-sm btn-outline-light" href="{{ url_for('dashboard') if session.get('staff') else url_for('login') }}">Staff area</a>
-      {% endif %}
-    </div>
+
+{% if staff_area %}
+<div class="shell">
+  <aside class="side">
+    <div class="who">MMG Equipment <small>Staff</small></div>
+    <a class="{{ 'on' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}">Dashboard
+      {% if pending_count %}<span class="count">{{ pending_count }}</span>{% endif %}</a>
+    <a class="{{ 'on' if request.endpoint == 'history' }}" href="{{ url_for('history') }}">Loan history</a>
+    <a class="{{ 'on' if request.endpoint == 'inventory' }}" href="{{ url_for('inventory') }}">Inventory</a>
+    <div class="spacer"></div>
+    <a href="{{ url_for('catalog') }}">Member view</a>
+    <form method="post" action="{{ url_for('logout') }}"><button>Sign out</button></form>
+  </aside>
+  <main class="main">
+{% else %}
+<header class="site-head">
+  <div class="inner">
+    <a class="brand" href="{{ url_for('catalog') }}">MMG <span>Equipment</span></a>
+    <nav class="site-nav">
+      <a class="{{ 'on' if request.endpoint in ('catalog', 'item_detail') }}" href="{{ url_for('catalog') }}">Browse gear</a>
+      <a class="{{ 'on' if request.endpoint == 'new_request' }}" href="{{ url_for('new_request') }}">My request{% if cart_count %} ({{ cart_count }}){% endif %}</a>
+      <a class="{{ 'on' if request.endpoint == 'my_gear' }}" href="{{ url_for('my_gear') }}">My loans</a>
+    </nav>
+    <a class="staff-link" href="{{ url_for('dashboard') if session.get('staff') else url_for('login') }}">Staff sign in</a>
   </div>
-</nav>
-<main class="container pb-5">
+</header>
+<main class="wrap">
+{% endif %}
+
   {% for category, message in get_flashed_messages(with_categories=true) %}
-    <div class="alert alert-{{ category }} py-2">{{ message }}</div>
+    <div class="note note-{{ category }}">{{ message }}</div>
   {% endfor %}
   {% block content %}{% endblock %}
 </main>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+{% if staff_area %}</div>{% endif %}
 </body>
 </html>

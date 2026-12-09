@@ -1,14 +1,10 @@
 {% extends "base.html" %}
 {% block content %}
-<div class="row justify-content-center">
-  <div class="col-md-5 col-lg-4">
-    <form method="post" class="panel p-4">
-      <h1 class="h4">Staff sign in</h1>
-      <p class="text-muted small">For the advisor and student leads.</p>
-      <label class="form-label">Passcode</label>
-      <input class="form-control mb-3" type="password" name="passcode" required autofocus>
-      <button class="btn btn-maroon">Sign in</button>
-    </form>
-  </div>
-</div>
+<form method="post" class="box login-box">
+  <h1 class="mb-1">Staff sign in</h1>
+  <p class="muted small mb-3">For the advisor and student leads.</p>
+  <div class="field"><label class="lbl">Passcode</label>
+    <input class="form-control" type="password" name="passcode" required autofocus></div>
+  <button class="b pri" style="width:100%">Sign in</button>
+</form>
 {% endblock %}

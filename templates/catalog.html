@@ -1,38 +1,50 @@
 {% extends "base.html" %}
 {% from "macros.html" import stock_badge %}
 {% block content %}
-<h1 class="h3">Browse Gear</h1>
-<p class="text-muted">1. Add items to your request. 2. Open <a href="{{ url_for('new_request') }}">My Request</a> and fill in your project. 3. Staff approves it.</p>
-<form class="row g-2 mb-3">
-  <div class="col-md-6"><input class="form-control" name="search" value="{{ search }}" placeholder="Search by name or model"></div>
-  <div class="col-md-3">
-    <select class="form-select" name="category">
-      <option value="">All categories</option>
-      {% for c in categories %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
-    </select>
+<div class="page-head">
+  <div>
+    <h1>Browse gear</h1>
+    <p>Add what you need, then send one request with your project and return date.</p>
   </div>
-  <div class="col-auto"><button class="btn btn-maroon">Search</button></div>
-  <div class="col-auto"><a class="btn btn-outline-secondary" href="{{ url_for('catalog') }}">Clear</a></div>
+</div>
+
+{% if cart_count %}
+<div class="pick">
+  <span>{{ cart_count }} item{{ '' if cart_count == 1 else 's' }} on your request</span>
+  <a class="b pri" href="{{ url_for('new_request') }}">Review and submit</a>
+</div>
+{% endif %}
+
+<form class="filters">
+  <input class="form-control grow" name="search" value="{{ search }}" placeholder="Search by name or model">
+  <select class="form-select" name="category" style="width:auto">
+    <option value="">All categories</option>
+    {% for c in categories %}<option {{ 'selected' if c == category }}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="b pri">Search</button>
+  <a class="b" href="{{ url_for('catalog') }}">Clear</a>
 </form>
-<div class="panel table-responsive">
-  <table class="table table-hover align-middle">
-    <thead><tr><th>Item</th><th>Category</th><th>Status</th><th class="text-center">Available</th><th></th></tr></thead>
+
+<div class="muted small mb-2">{{ items|length }} item{{ '' if items|length == 1 else 's' }}</div>
+<div class="scroll">
+  <table class="tbl">
+    <thead><tr><th>Item</th><th>Category</th><th>Status</th><th class="num">Available</th><th></th></tr></thead>
     <tbody>
     {% for item in items %}
       <tr>
-        <td><a class="fw-semibold" href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
-          <div class="small text-muted">{{ item.description }}</div></td>
+        <td><a class="name" href="{{ url_for('item_detail', item_id=item.id) }}">{{ item.name }}</a>
+          <div class="sub">{{ item.description }}</div></td>
         <td>{{ item.category }}</td>
         <td>{{ stock_badge(item) }}</td>
-        <td class="text-center">{{ item.available }} of {{ item.total_qty }}</td>
-        <td class="text-end">
+        <td class="num">{{ item.available }} of {{ item.total_qty }}</td>
+        <td class="num">
           <form method="post" action="{{ url_for('cart_add', item_id=item.id) }}">
-            <button class="btn btn-sm btn-maroon text-nowrap" {{ 'disabled' if item.available == 0 }}>Add to request</button>
+            <button class="b" {{ 'disabled' if item.available == 0 }}>Add</button>
           </form>
         </td>
       </tr>
     {% else %}
-      <tr><td colspan="5" class="text-muted text-center py-4">No gear matches your search.</td></tr>
+      <tr><td colspan="5" class="empty">No gear matches your search.</td></tr>
     {% endfor %}
     </tbody>
   </table>
